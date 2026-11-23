@@ -441,3 +441,22 @@ h1 { font-size: 1.5rem; margin-bottom: 6px; }
     .estado-servicios__item { grid-template-columns: auto 1fr; }
     .estado-servicios__texto { grid-column: 2; }
 }
+
+/* ---------- Día 5: confirmaciones y estados de incapacidad ---------- */
+.boton--peligro { background: var(--color-error); color: #fff; }
+.boton--peligro:hover:not(:disabled) { background: #8e1d17; }
+.boton--exito { background: var(--color-exito); color: #fff; }
+.boton--exito:hover:not(:disabled) { background: #145c35; }
+
+.dialogo__texto { margin: 8px 0 4px; color: var(--color-texto-suave); }
+
+.insignia--registrada  { background: #e8eaf6; color: #3949ab; }
+.insignia--en_revision { background: #fff4e0; color: #a15c00; }
+.insignia--aprobada    { background: var(--color-exito-fondo); color: var(--color-exito); }
+.insignia--rechazada   { background: var(--color-error-fondo); color: var(--color-error); }
+.insignia--finalizada  { background: #eceff1; color: #455a64; }
+
+.tabla__numero { text-align: right; white-space: nowrap; }
+.tabla__fechas { white-space: nowrap; }
+
+.filtros--incapacidades { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }

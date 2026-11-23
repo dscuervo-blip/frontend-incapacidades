@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-filtros');
     const recargar = retrasar(cargarEmpleados);
 
+    // Al cambiar los filtros se oculta el mensaje anterior (éxito o error).
+    form.addEventListener('input', ocultarMensaje);
+    form.addEventListener('reset', ocultarMensaje);
+
     form.addEventListener('input', (evento) => {
         if (evento.target.matches('input')) recargar();
     });
@@ -85,7 +89,6 @@ async function cargarEmpleados() {
     }
 
     filaMensaje(tbody, COLUMNAS_EMPLEADOS, 'Cargando empleados...');
-    ocultarMensaje();
 
     try {
         const parametros = leerFiltros().toString();
@@ -132,7 +135,17 @@ function crearFilaEmpleado(empleado) {
     botonEditar.setAttribute('aria-label', `Editar a ${empleado.nombres} ${empleado.apellidos}`);
     botonEditar.addEventListener('click', () => FormularioEmpleado.abrir(empleado));
 
-    celdaAcciones.append(botonVer, ' ', botonEditar);
+    const activo = empleado.estado === 'activo';
+    const botonEstado = crearElemento(
+        'button',
+        `boton boton--pequeno ${activo ? 'boton--secundario' : 'boton--exito'}`,
+        activo ? 'Inactivar' : 'Activar',
+    );
+    botonEstado.type = 'button';
+    botonEstado.setAttribute('aria-label', `${activo ? 'Inactivar' : 'Activar'} a ${empleado.nombres} ${empleado.apellidos}`);
+    botonEstado.addEventListener('click', () => cambiarEstado(empleado, botonEstado));
+
+    celdaAcciones.append(botonVer, ' ', botonEditar, ' ', botonEstado);
 
     fila.append(
         celdaNombre,
@@ -180,5 +193,35 @@ async function verDetalle(id) {
         contenido.replaceChildren(...elementos);
     } catch (error) {
         contenido.replaceChildren(crearElemento('p', 'mensaje mensaje--error', error.message));
+    }
+}
+
+// Activa o inactiva al empleado después de confirmar.
+async function cambiarEstado(empleado, boton) {
+    const nuevoEstado = empleado.estado === 'activo' ? 'inactivo' : 'activo';
+    const nombre = `${empleado.nombres} ${empleado.apellidos}`;
+    const inactivar = nuevoEstado === 'inactivo';
+
+    const confirmado = await confirmarAccion({
+        titulo: inactivar ? 'Inactivar empleado' : 'Activar empleado',
+        mensaje: inactivar
+            ? `¿Desea inactivar a ${nombre}? Seguirá en el listado con estado inactivo.`
+            : `¿Desea activar nuevamente a ${nombre}?`,
+        textoBoton: inactivar ? 'Inactivar' : 'Activar',
+        peligro: inactivar,
+    });
+    if (!confirmado) return;
+
+    boton.disabled = true;
+    try {
+        const respuesta = await apiRequest('empleados', `/empleados/${empleado.id}/estado`, {
+            method: 'PATCH',
+            body: { estado: nuevoEstado },
+        });
+        await cargarEmpleados();
+        mostrarMensaje('exito', respuesta.mensaje);
+    } catch (error) {
+        boton.disabled = false;
+        mostrarMensaje('error', error.message);
     }
 }

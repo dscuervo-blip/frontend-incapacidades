@@ -65,3 +65,42 @@ function prepararDialogo(dialogo) {
         if (evento.target === dialogo) dialogo.close();
     });
 }
+
+// Diálogo de confirmación reutilizable. Devuelve una promesa con true (confirmar) o false (cancelar).
+function confirmarAccion({ titulo, mensaje, textoBoton = 'Confirmar', peligro = false }) {
+    return new Promise((resolver) => {
+        const dialogo = crearElemento('dialog', 'dialogo');
+        dialogo.setAttribute('aria-labelledby', 'confirmar-titulo');
+
+        const encabezado = crearElemento('h2', '', titulo);
+        encabezado.id = 'confirmar-titulo';
+
+        const acciones = crearElemento('div', 'formulario__acciones');
+        const cancelar = crearElemento('button', 'boton boton--secundario', 'Cancelar');
+        const aceptar = crearElemento('button', `boton ${peligro ? 'boton--peligro' : 'boton--primario'}`, textoBoton);
+        cancelar.type = aceptar.type = 'button';
+        acciones.append(cancelar, aceptar);
+
+        dialogo.append(encabezado, crearElemento('p', 'dialogo__texto', mensaje), acciones);
+        document.body.appendChild(dialogo);
+
+        // Cierra el diálogo, lo elimina y responde una sola vez.
+        let terminado = false;
+        const terminar = (respuesta) => {
+            if (terminado) return;
+            terminado = true;
+            if (dialogo.open) dialogo.close();
+            dialogo.remove();
+            resolver(respuesta);
+        };
+
+        cancelar.addEventListener('click', () => terminar(false));
+        aceptar.addEventListener('click', () => terminar(true));
+        dialogo.addEventListener('click', (evento) => { if (evento.target === dialogo) terminar(false); });
+        dialogo.addEventListener('cancel', (evento) => { evento.preventDefault(); terminar(false); }); // tecla Esc
+        dialogo.addEventListener('close', () => terminar(false));
+
+        dialogo.showModal();
+        cancelar.focus();
+    });
+}

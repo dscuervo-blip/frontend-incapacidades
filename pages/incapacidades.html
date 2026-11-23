@@ -15,19 +15,79 @@
 
         <section class="encabezado-pagina">
             <h1>Incapacidades</h1>
-            <p>Registra incapacidades médicas y controla su estado.</p>
+            <p>Consulta las incapacidades médicas registradas y su estado.</p>
         </section>
 
-        <section class="tarjeta" id="contenido-modulo">
-            <p>Este módulo está en desarrollo.</p>
+        <section class="tarjeta">
+            <form id="form-filtros" class="filtros filtros--incapacidades" novalidate>
+                <div class="campo">
+                    <label for="filtro-empleado">Empleado</label>
+                    <input type="search" id="filtro-empleado" name="empleado" placeholder="Nombre o documento">
+                </div>
+                <div class="campo">
+                    <label for="filtro-tipo">Tipo</label>
+                    <select id="filtro-tipo" name="tipo">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-estado">Estado</label>
+                    <select id="filtro-estado" name="estado">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-desde">Desde</label>
+                    <input type="date" id="filtro-desde" name="fecha_desde">
+                </div>
+                <div class="campo">
+                    <label for="filtro-hasta">Hasta</label>
+                    <input type="date" id="filtro-hasta" name="fecha_hasta">
+                </div>
+                <div class="filtros__acciones">
+                    <button type="reset" class="boton boton--secundario">Limpiar</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <div class="tabla__cabecera">
+                <h2>Listado</h2>
+                <span id="total-incapacidades" class="tabla__total"></span>
+            </div>
+
+            <div class="tabla__contenedor">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Empleado</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Periodo</th>
+                            <th scope="col" class="tabla__numero">Días</th>
+                            <th scope="col">Entidad médica</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-incapacidades"></tbody>
+                </table>
+            </div>
         </section>
     </main>
+
+    <dialog id="dialogo-detalle" class="dialogo" aria-labelledby="detalle-titulo">
+        <div class="dialogo__cabecera">
+            <h2 id="detalle-titulo">Detalle de la incapacidad</h2>
+            <button type="button" class="dialogo__cerrar" data-cerrar aria-label="Cerrar">✕</button>
+        </div>
+        <dl id="detalle-contenido" class="detalle"></dl>
+    </dialog>
 
     <script src="../js/config.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/layout.js"></script>
-    <script src="../js/pagina.js"></script>
+    <script src="../js/incapacidades.js"></script>
 </body>
 </html>
