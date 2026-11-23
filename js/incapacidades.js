@@ -27,7 +27,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     prepararDialogo(document.getElementById('dialogo-detalle'));
 
-    await cargarCatalogos();
+    FormularioIncapacidad.iniciar(() => cargarIncapacidades());
+    document.getElementById('btn-nuevo').addEventListener('click', () => FormularioIncapacidad.abrir());
+
+    const catalogos = await cargarCatalogos();
+    if (catalogos) FormularioIncapacidad.cargarTipos(catalogos.tipos);
     cargarIncapacidades();
 });
 
@@ -48,8 +52,10 @@ async function cargarCatalogos() {
 
         llenar('filtro-tipo', data.tipos, CATALOGOS.tipos);
         llenar('filtro-estado', data.estados, CATALOGOS.estados);
+        return data;
     } catch (error) {
         mostrarMensaje('error', `No se pudieron cargar los tipos y estados: ${error.message}`);
+        return null;
     }
 }
 

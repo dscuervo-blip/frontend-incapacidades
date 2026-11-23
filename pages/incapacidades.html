@@ -13,9 +13,12 @@
     <main class="app__contenido">
         <div id="mensaje" class="mensaje" role="alert" hidden></div>
 
-        <section class="encabezado-pagina">
-            <h1>Incapacidades</h1>
-            <p>Consulta las incapacidades médicas registradas y su estado.</p>
+        <section class="encabezado-pagina encabezado-pagina--con-accion">
+            <div>
+                <h1>Incapacidades</h1>
+                <p>Registra y consulta las incapacidades médicas y su estado.</p>
+            </div>
+            <button type="button" id="btn-nuevo" class="boton boton--primario">+ Nueva incapacidad</button>
         </section>
 
         <section class="tarjeta">
@@ -83,11 +86,72 @@
         <dl id="detalle-contenido" class="detalle"></dl>
     </dialog>
 
+    <dialog id="dialogo-formulario" class="dialogo dialogo--ancho" aria-labelledby="formulario-titulo">
+        <div class="dialogo__cabecera">
+            <h2 id="formulario-titulo">Nueva incapacidad</h2>
+            <button type="button" class="dialogo__cerrar" data-cerrar aria-label="Cerrar">✕</button>
+        </div>
+
+        <div id="formulario-mensaje" class="mensaje" role="alert" hidden></div>
+
+        <form id="form-incapacidad" class="formulario" novalidate>
+            <div class="campo campo--completo">
+                <label for="inc-empleado">Empleado *</label>
+                <select id="inc-empleado" name="empleado_id" required>
+                    <option value="">Cargando empleados...</option>
+                </select>
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo">
+                <label for="inc-tipo">Tipo de incapacidad *</label>
+                <select id="inc-tipo" name="tipo" required>
+                    <option value="">Seleccione el tipo</option>
+                </select>
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo">
+                <label for="inc-entidad">Entidad médica *</label>
+                <input type="text" id="inc-entidad" name="entidad_medica" maxlength="150" required autocomplete="off" placeholder="Ej. EPS Salud Total">
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo">
+                <label for="inc-inicio">Fecha de inicio *</label>
+                <input type="date" id="inc-inicio" name="fecha_inicio" required>
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo">
+                <label for="inc-fin">Fecha de fin *</label>
+                <input type="date" id="inc-fin" name="fecha_fin" required>
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo campo--completo">
+                <span class="etiqueta-campo">Días de incapacidad (calculados)</span>
+                <output id="inc-dias" class="dias-calculados" for="inc-inicio inc-fin">Seleccione las fechas</output>
+            </div>
+            <div class="campo campo--completo">
+                <label for="inc-diagnostico">Diagnóstico general *</label>
+                <textarea id="inc-diagnostico" name="diagnostico_general" rows="3" maxlength="1000" required></textarea>
+                <small class="campo__error"></small>
+            </div>
+            <div class="campo campo--completo">
+                <label for="inc-observaciones">Observaciones</label>
+                <textarea id="inc-observaciones" name="observaciones" rows="2" maxlength="1000"></textarea>
+                <small class="campo__error"></small>
+            </div>
+
+            <div class="formulario__acciones">
+                <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="boton boton--primario" id="btn-guardar">Registrar</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="../js/config.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/layout.js"></script>
+    <script src="../js/incapacidad-form.js"></script>
     <script src="../js/incapacidades.js"></script>
 </body>
 </html>
