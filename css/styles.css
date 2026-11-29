@@ -482,3 +482,15 @@ h1 { font-size: 1.5rem; margin-bottom: 6px; }
 }
 
 .dias-calculados--error { background: var(--color-error-fondo); color: var(--color-error); }
+
+/* ---------- Día 7: cambio de estado ---------- */
+.estado-actual {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: var(--color-texto-suave);
+}
+
+.campo select:disabled { background: var(--color-fondo); color: var(--color-texto-suave); }

@@ -1,8 +1,9 @@
-// Formulario dinámico para registrar incapacidades.
+// Formulario dinámico para registrar y editar incapacidades.
 const DIAS_MAXIMOS_INCAPACIDAD = 180;
 
 const FormularioIncapacidad = {
     alGuardar: null,
+    incapacidadId: null,
     empleadosCargados: false,
 
     iniciar(alGuardar) {
@@ -67,18 +68,40 @@ const FormularioIncapacidad = {
         }
     },
 
-    abrir() {
+    // Sin incapacidad: modo registrar. Con incapacidad: modo editar (el empleado no se puede cambiar).
+    abrir(incapacidad = null) {
+        this.incapacidadId = incapacidad ? incapacidad.id : null;
         this.form.reset();
-        this.form.fecha_fin.min = '';
         this.limpiarErrores();
         document.getElementById('formulario-mensaje').hidden = true;
+
+        document.getElementById('formulario-titulo').textContent = incapacidad ? 'Editar incapacidad' : 'Nueva incapacidad';
+        this.boton.textContent = this.textoBoton();
+
+        const select = this.form.empleado_id;
+        if (incapacidad) {
+            const opcion = crearElemento('option', '', nombreEmpleado(incapacidad));
+            opcion.value = incapacidad.empleado_id;
+            select.replaceChildren(opcion);
+            select.disabled = true;
+
+            ['tipo', 'entidad_medica', 'fecha_inicio', 'fecha_fin', 'diagnostico_general', 'observaciones']
+                .forEach((campo) => { this.form[campo].value = incapacidad[campo] ?? ''; });
+        } else {
+            select.disabled = false;
+            // La lista se recarga cada vez para reflejar empleados activados o inactivados.
+            this.cargarEmpleados();
+        }
+
+        this.form.fecha_fin.min = this.form.fecha_inicio.value;
         this.actualizarDias();
 
-        // La lista se recarga cada vez para reflejar empleados activados o inactivados.
-        this.cargarEmpleados();
-
         this.dialogo.showModal();
-        this.form.empleado_id.focus();
+        (incapacidad ? this.form.tipo : select).focus();
+    },
+
+    textoBoton() {
+        return this.incapacidadId ? 'Guardar cambios' : 'Registrar';
     },
 
     // Muestra los días calculados mientras el usuario elige las fechas.
@@ -112,6 +135,7 @@ const FormularioIncapacidad = {
             fecha_fin: 'Seleccione la fecha de fin.',
             diagnostico_general: 'Ingrese el diagnóstico.',
         };
+        if (this.incapacidadId) delete obligatorios.empleado_id; // al editar no se cambia el empleado
 
         Object.entries(obligatorios).forEach(([campo, mensaje]) => {
             if (!datos[campo]) errores[campo] = mensaje;
@@ -169,18 +193,20 @@ const FormularioIncapacidad = {
         this.boton.textContent = 'Guardando...';
 
         try {
-            const respuesta = await apiRequest('incapacidades', '/incapacidades', { method: 'POST', body: datos });
+            const respuesta = this.incapacidadId
+                ? await apiRequest('incapacidades', `/incapacidades/${this.incapacidadId}`, { method: 'PUT', body: datos })
+                : await apiRequest('incapacidades', '/incapacidades', { method: 'POST', body: datos });
 
             this.dialogo.close();
             if (this.alGuardar) await this.alGuardar(respuesta.data);
-            mostrarMensaje('exito', `${respuesta.mensaje} Se calcularon ${textoDias(respuesta.data.dias_incapacidad)}.`);
+            mostrarMensaje('exito', `${respuesta.mensaje} Días de incapacidad: ${respuesta.data.dias_incapacidad}.`);
         } catch (error) {
             // Errores por campo devueltos por el backend (por ejemplo, fechas que se cruzan).
             if (error.datos?.data?.errores) this.mostrarErrores(error.datos.data.errores);
             this.mostrarMensajeFormulario(error.message);
         } finally {
             this.boton.disabled = false;
-            this.boton.textContent = 'Registrar';
+            this.boton.textContent = this.textoBoton();
         }
     },
 };

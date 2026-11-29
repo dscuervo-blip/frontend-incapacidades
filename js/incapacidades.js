@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     prepararDialogo(document.getElementById('dialogo-detalle'));
 
     FormularioIncapacidad.iniciar(() => cargarIncapacidades());
+    DialogoEstado.iniciar(() => cargarIncapacidades());
     document.getElementById('btn-nuevo').addEventListener('click', () => FormularioIncapacidad.abrir());
 
     const catalogos = await cargarCatalogos();
@@ -146,6 +147,27 @@ function crearFilaIncapacidad(incapacidad) {
     botonVer.addEventListener('click', () => verDetalle(incapacidad.id));
     celdaAcciones.appendChild(botonVer);
 
+    // Solo se muestran las acciones que permite el estado actual (lo indica el backend).
+    const siguientes = incapacidad.estados_siguientes || [];
+    const nombre = nombreEmpleado(incapacidad);
+    const agregarBoton = (texto, clase, etiqueta, accion) => {
+        const boton = crearElemento('button', `boton boton--pequeno ${clase}`, texto);
+        boton.type = 'button';
+        boton.setAttribute('aria-label', etiqueta);
+        boton.addEventListener('click', () => accion(boton));
+        celdaAcciones.append(' ', boton);
+    };
+
+    if (siguientes.length) {
+        agregarBoton('Editar', 'boton--secundario', `Editar incapacidad de ${nombre}`, () => FormularioIncapacidad.abrir(incapacidad));
+    }
+    if (siguientes.some((estado) => estado !== 'finalizada')) {
+        agregarBoton('Estado', 'boton--secundario', `Cambiar estado de la incapacidad de ${nombre}`, () => DialogoEstado.abrir(incapacidad));
+    }
+    if (siguientes.includes('finalizada')) {
+        agregarBoton('Finalizar', 'boton--exito', `Finalizar incapacidad de ${nombre}`, (boton) => finalizarIncapacidad(incapacidad, boton));
+    }
+
     fila.append(
         celdaEmpleado,
         crearElemento('td', '', CATALOGOS.tipos[incapacidad.tipo] || incapacidad.tipo),
@@ -196,3 +218,98 @@ async function verDetalle(id) {
         contenido.replaceChildren(crearElemento('p', 'mensaje mensaje--error', error.message));
     }
 }
+
+// Finaliza una incapacidad aprobada después de confirmar.
+async function finalizarIncapacidad(incapacidad, boton) {
+    const confirmado = await confirmarAccion({
+        titulo: 'Finalizar incapacidad',
+        mensaje: `¿Desea finalizar la incapacidad de ${nombreEmpleado(incapacidad)} (${formatearFecha(incapacidad.fecha_inicio)} – ${formatearFecha(incapacidad.fecha_fin)})? Después ya no se podrá editar.`,
+        textoBoton: 'Finalizar',
+    });
+    if (!confirmado) return;
+
+    boton.disabled = true;
+    try {
+        const respuesta = await apiRequest('incapacidades', `/incapacidades/${incapacidad.id}/finalizar`, { method: 'PATCH' });
+        await cargarIncapacidades();
+        mostrarMensaje('exito', respuesta.mensaje);
+    } catch (error) {
+        boton.disabled = false;
+        mostrarMensaje('error', error.message);
+    }
+}
+
+// Diálogo para cambiar el estado: solo ofrece los estados que permite el flujo.
+const DialogoEstado = {
+    incapacidad: null,
+    alGuardar: null,
+
+    iniciar(alGuardar) {
+        this.alGuardar = alGuardar;
+        this.dialogo = document.getElementById('dialogo-estado');
+        this.form = document.getElementById('form-estado');
+        this.boton = document.getElementById('btn-estado');
+        prepararDialogo(this.dialogo);
+
+        this.form.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+            this.guardar();
+        });
+        this.form.estado.addEventListener('change', () => marcarCampo(this.form.estado, ''));
+    },
+
+    abrir(incapacidad) {
+        this.incapacidad = incapacidad;
+        document.getElementById('estado-mensaje').hidden = true;
+        marcarCampo(this.form.estado, '');
+
+        const actual = document.getElementById('estado-actual');
+        actual.replaceChildren(
+            crearElemento('span', '', `${nombreEmpleado(incapacidad)} · estado actual: `),
+            crearInsignia(incapacidad.estado, CATALOGOS.estados[incapacidad.estado]),
+        );
+
+        // "Finalizada" tiene su propio botón.
+        const opciones = (incapacidad.estados_siguientes || [])
+            .filter((estado) => estado !== 'finalizada')
+            .map((estado) => {
+                const opcion = crearElemento('option', '', CATALOGOS.estados[estado] || estado);
+                opcion.value = estado;
+                return opcion;
+            });
+        const vacia = crearElemento('option', '', 'Seleccione el nuevo estado');
+        vacia.value = '';
+        this.form.estado.replaceChildren(vacia, ...opciones);
+
+        this.dialogo.showModal();
+        this.form.estado.focus();
+    },
+
+    async guardar() {
+        const estado = this.form.estado.value;
+        const caja = document.getElementById('estado-mensaje');
+        caja.hidden = true;
+
+        if (!estado) {
+            marcarCampo(this.form.estado, 'Seleccione el nuevo estado.');
+            return;
+        }
+
+        this.boton.disabled = true;
+        try {
+            const respuesta = await apiRequest('incapacidades', `/incapacidades/${this.incapacidad.id}/estado`, {
+                method: 'PATCH',
+                body: { estado },
+            });
+            this.dialogo.close();
+            if (this.alGuardar) await this.alGuardar();
+            mostrarMensaje('exito', respuesta.mensaje);
+        } catch (error) {
+            caja.textContent = error.message;
+            caja.className = 'mensaje mensaje--error';
+            caja.hidden = false;
+        } finally {
+            this.boton.disabled = false;
+        }
+    },
+};

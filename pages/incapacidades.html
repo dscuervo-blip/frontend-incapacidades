@@ -146,6 +146,28 @@
         </form>
     </dialog>
 
+    <dialog id="dialogo-estado" class="dialogo" aria-labelledby="estado-titulo">
+        <div class="dialogo__cabecera">
+            <h2 id="estado-titulo">Cambiar estado</h2>
+            <button type="button" class="dialogo__cerrar" data-cerrar aria-label="Cerrar">✕</button>
+        </div>
+
+        <p id="estado-actual" class="estado-actual"></p>
+        <div id="estado-mensaje" class="mensaje" role="alert" hidden></div>
+
+        <form id="form-estado" novalidate>
+            <div class="campo">
+                <label for="estado-nuevo">Nuevo estado *</label>
+                <select id="estado-nuevo" name="estado" required></select>
+                <small class="campo__error"></small>
+            </div>
+            <div class="formulario__acciones">
+                <button type="button" class="boton boton--secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="boton boton--primario" id="btn-estado">Cambiar estado</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="../js/config.js"></script>
     <script src="../js/sesion.js"></script>
     <script src="../js/api.js"></script>
