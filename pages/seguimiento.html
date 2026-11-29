@@ -15,11 +15,55 @@
 
         <section class="encabezado-pagina">
             <h1>Seguimiento</h1>
-            <p>Consulta el historial y registra el seguimiento administrativo.</p>
+            <p>Registra el seguimiento administrativo de una incapacidad y actualiza su estado.</p>
         </section>
 
-        <section class="tarjeta" id="contenido-modulo">
-            <p>Este módulo está en desarrollo.</p>
+        <section class="tarjeta">
+            <div class="campo campo--sin-margen">
+                <label for="seg-incapacidad">Incapacidad</label>
+                <select id="seg-incapacidad">
+                    <option value="">Cargando incapacidades...</option>
+                </select>
+            </div>
+            <dl id="resumen-incapacidad" class="detalle resumen" hidden></dl>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Registrar seguimiento</h2>
+            <p id="seguimiento-ayuda" class="ayuda">Seleccione una incapacidad para registrar su seguimiento.</p>
+
+            <div id="formulario-mensaje" class="mensaje" role="alert" hidden></div>
+
+            <form id="form-seguimiento" class="formulario" novalidate>
+                <fieldset id="seguimiento-campos" class="formulario__grupo" disabled>
+                    <div class="campo">
+                        <label for="seg-fecha">Fecha *</label>
+                        <input type="date" id="seg-fecha" name="fecha" required>
+                        <small class="campo__error"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="seg-estado">Estado *</label>
+                        <select id="seg-estado" name="estado" required>
+                            <option value="">Seleccione el estado</option>
+                        </select>
+                        <small class="campo__error"></small>
+                    </div>
+                    <div class="campo campo--completo">
+                        <label for="seg-comentario">Comentario *</label>
+                        <textarea id="seg-comentario" name="comentario" rows="3" maxlength="2000" required placeholder="Ej. Se recibieron los soportes médicos y se envían a revisión."></textarea>
+                        <small class="campo__error"></small>
+                    </div>
+                    <div class="campo campo--completo">
+                        <span class="etiqueta-campo">Usuario responsable</span>
+                        <span id="seg-responsable" class="dato-fijo"></span>
+                    </div>
+
+                    <div class="formulario__acciones">
+                        <button type="reset" class="boton boton--secundario">Limpiar</button>
+                        <button type="submit" class="boton boton--primario" id="btn-guardar">Registrar seguimiento</button>
+                    </div>
+                </fieldset>
+            </form>
         </section>
     </main>
 
@@ -28,6 +72,6 @@
     <script src="../js/api.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/layout.js"></script>
-    <script src="../js/pagina.js"></script>
+    <script src="../js/seguimiento.js"></script>
 </body>
 </html>

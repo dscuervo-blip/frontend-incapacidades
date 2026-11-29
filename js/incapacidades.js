@@ -168,6 +168,12 @@ function crearFilaIncapacidad(incapacidad) {
         agregarBoton('Finalizar', 'boton--exito', `Finalizar incapacidad de ${nombre}`, (boton) => finalizarIncapacidad(incapacidad, boton));
     }
 
+    // Enlace al módulo de seguimiento con la incapacidad ya seleccionada.
+    const enlace = crearElemento('a', 'boton boton--secundario boton--pequeno', 'Seguimiento');
+    enlace.href = `seguimiento.html?incapacidad=${incapacidad.id}`;
+    enlace.setAttribute('aria-label', `Seguimiento de la incapacidad de ${nombre}`);
+    celdaAcciones.append(' ', enlace);
+
     fila.append(
         celdaEmpleado,
         crearElemento('td', '', CATALOGOS.tipos[incapacidad.tipo] || incapacidad.tipo),
