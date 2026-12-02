@@ -117,6 +117,7 @@ function mostrarIncapacidad(incapacidad) {
     }
 
     prepararFormulario(incapacidad);
+    cargarHistorial(incapacidad);
 }
 
 // Activa el formulario y ofrece solo los estados válidos para la incapacidad elegida.
@@ -240,4 +241,75 @@ async function registrarSeguimiento() {
         boton.disabled = false;
         boton.textContent = 'Registrar seguimiento';
     }
+}
+
+// ---------- Historial (línea de tiempo) ----------
+let consultaHistorial = 0; // evita pintar un historial viejo si el usuario cambia rápido de incapacidad
+
+async function cargarHistorial(incapacidad) {
+    const lista = document.getElementById('historial');
+    const aviso = document.getElementById('historial-vacio');
+    const total = document.getElementById('total-historial');
+    const numero = ++consultaHistorial;
+
+    lista.replaceChildren();
+    total.textContent = '';
+
+    if (!incapacidad) {
+        aviso.textContent = 'Seleccione una incapacidad para ver su historial.';
+        aviso.className = 'ayuda';
+        aviso.hidden = false;
+        return;
+    }
+
+    aviso.textContent = 'Cargando historial...';
+    aviso.className = 'ayuda';
+    aviso.hidden = false;
+
+    try {
+        const { data, mensaje } = await apiRequest('seguimiento', `/seguimientos/incapacidad/${incapacidad.id}`);
+        if (numero !== consultaHistorial) return;
+
+        total.textContent = `${data.total} ${data.total === 1 ? 'registro' : 'registros'}`;
+
+        if (!data.seguimientos.length) {
+            aviso.textContent = mensaje;
+            return;
+        }
+
+        aviso.hidden = true;
+        // Lo más reciente arriba.
+        lista.replaceChildren(...data.seguimientos.slice().reverse().map(crearItemHistorial));
+    } catch (error) {
+        if (numero !== consultaHistorial) return;
+        aviso.textContent = `No se pudo cargar el historial: ${error.message}`;
+        aviso.className = 'ayuda ayuda--error';
+    }
+}
+
+function crearItemHistorial(seguimiento) {
+    const item = crearElemento('li', `linea-tiempo__item linea-tiempo__item--${seguimiento.estado}`);
+
+    const cabecera = crearElemento('div', 'linea-tiempo__cabecera');
+    const fecha = crearElemento('time', 'linea-tiempo__fecha', formatearFecha(seguimiento.fecha));
+    fecha.dateTime = seguimiento.fecha;
+    cabecera.append(fecha, crearInsignia(seguimiento.estado, nombreEstado(seguimiento.estado)));
+
+    if (seguimiento.cambio_estado) {
+        cabecera.appendChild(crearElemento(
+            'span',
+            'linea-tiempo__cambio',
+            `${nombreEstado(seguimiento.estado_anterior)} → ${nombreEstado(seguimiento.estado)}`,
+        ));
+    } else if (seguimiento.estado_anterior === null) {
+        cabecera.appendChild(crearElemento('span', 'linea-tiempo__cambio', 'Primer registro'));
+    }
+
+    item.append(
+        cabecera,
+        crearElemento('p', 'linea-tiempo__comentario', seguimiento.comentario),
+        crearElemento('p', 'linea-tiempo__autor', `Responsable: ${seguimiento.responsable_nombre} (${seguimiento.usuario_responsable})`),
+    );
+
+    return item;
 }

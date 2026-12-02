@@ -516,3 +516,53 @@ h1 { font-size: 1.5rem; margin-bottom: 6px; }
     font-weight: 600;
 }
 a.boton { display: inline-block; text-decoration: none; }
+
+/* ---------- Día 9: historial en línea de tiempo ---------- */
+.ayuda--error { color: var(--color-error); }
+
+.linea-tiempo {
+    list-style: none;
+    position: relative;
+    margin-left: 8px;
+    padding-left: 24px;
+    border-left: 2px solid var(--color-borde);
+    display: grid;
+    gap: 16px;
+}
+
+.linea-tiempo:empty { display: none; }
+
+.linea-tiempo__item { position: relative; }
+
+/* Punto de color según el estado. */
+.linea-tiempo__item::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b8c4cc;
+    border: 3px solid var(--color-superficie);
+    box-shadow: 0 0 0 1px var(--color-borde);
+}
+
+.linea-tiempo__item--registrada::before  { background: #3949ab; }
+.linea-tiempo__item--en_revision::before { background: #a15c00; }
+.linea-tiempo__item--aprobada::before    { background: var(--color-exito); }
+.linea-tiempo__item--rechazada::before   { background: var(--color-error); }
+.linea-tiempo__item--finalizada::before  { background: #455a64; }
+
+.linea-tiempo__cabecera {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.linea-tiempo__fecha { font-weight: 700; }
+.linea-tiempo__cambio { font-size: 0.85rem; color: var(--color-texto-suave); }
+.linea-tiempo__comentario { overflow-wrap: anywhere; white-space: pre-line; }
+.linea-tiempo__autor { font-size: 0.85rem; color: var(--color-texto-suave); }
