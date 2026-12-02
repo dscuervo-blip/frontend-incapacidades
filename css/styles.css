@@ -566,3 +566,27 @@ a.boton { display: inline-block; text-decoration: none; }
 .linea-tiempo__cambio { font-size: 0.85rem; color: var(--color-texto-suave); }
 .linea-tiempo__comentario { overflow-wrap: anywhere; white-space: pre-line; }
 .linea-tiempo__autor { font-size: 0.85rem; color: var(--color-texto-suave); }
+
+/* ---------- Día 10: resumen del panel ---------- */
+.resumen-cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.cifra {
+    background: var(--color-fondo);
+    border-radius: var(--radio);
+    padding: 12px 14px;
+    border-left: 4px solid var(--color-primario);
+}
+
+.cifra__valor { display: block; font-size: 1.6rem; line-height: 1.2; }
+.cifra__etiqueta { color: var(--color-texto-suave); font-size: 0.85rem; }
+
+.cifra--registrada  { border-left-color: #3949ab; }
+.cifra--en_revision { border-left-color: #a15c00; }
+.cifra--aprobada    { border-left-color: var(--color-exito); }
+.cifra--rechazada   { border-left-color: var(--color-error); }
+.cifra--finalizada  { border-left-color: #455a64; }

@@ -1,8 +1,8 @@
 // Panel principal.
 const DESCRIPCIONES = {
-    empleados:     'Registra, edita y consulta la información de los empleados.',
-    incapacidades: 'Registra incapacidades médicas y controla su estado.',
-    seguimiento:   'Consulta el historial y registra el seguimiento administrativo.',
+    empleados:     'Registra, edita, busca y activa o inactiva empleados.',
+    incapacidades: 'Registra, edita, cambia de estado y finaliza incapacidades.',
+    seguimiento:   'Registra el seguimiento y consulta el historial de cada incapacidad.',
 };
 
 const SERVICIOS = [
@@ -20,7 +20,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     pintarAccesos(usuario);
     revisarServicios();
+
+    // El resumen usa módulos restringidos a administrador y gestión humana.
+    const conAcceso = MODULOS.find((m) => m.id === 'incapacidades').roles.includes(usuario.rol);
+    if (conAcceso) pintarResumen();
 });
+
+// Cifras rápidas: empleados activos e incapacidades por estado.
+async function pintarResumen() {
+    const tarjeta = document.getElementById('tarjeta-resumen');
+    const contenedor = document.getElementById('resumen-cifras');
+
+    const cifra = (valor, etiqueta, clase = '') => {
+        const caja = crearElemento('div', `cifra ${clase}`.trim());
+        caja.append(crearElemento('strong', 'cifra__valor', String(valor)), crearElemento('span', 'cifra__etiqueta', etiqueta));
+        return caja;
+    };
+
+    try {
+        const [empleados, incapacidades] = await Promise.all([
+            apiRequest('empleados', '/empleados?estado=activo'),
+            apiRequest('incapacidades', '/incapacidades'),
+        ]);
+
+        const lista = incapacidades.data.incapacidades;
+        const contar = (estado) => lista.filter((i) => i.estado === estado).length;
+
+        contenedor.replaceChildren(
+            cifra(empleados.data.total, 'Empleados activos'),
+            cifra(lista.length, 'Incapacidades'),
+            cifra(contar('registrada'), 'Registradas', 'cifra--registrada'),
+            cifra(contar('en_revision'), 'En revisión', 'cifra--en_revision'),
+            cifra(contar('aprobada'), 'Aprobadas', 'cifra--aprobada'),
+            cifra(contar('rechazada'), 'Rechazadas', 'cifra--rechazada'),
+            cifra(contar('finalizada'), 'Finalizadas', 'cifra--finalizada'),
+        );
+        tarjeta.hidden = false;
+    } catch (error) {
+        // Si algún servicio no responde, el estado de los servicios ya lo muestra.
+        console.warn('No se pudo cargar el resumen:', error.message);
+    }
+}
 
 function pintarAccesos(usuario) {
     const contenedor = document.getElementById('accesos');
