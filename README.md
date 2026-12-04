@@ -8,10 +8,10 @@ Frontend del Sistema Web de Gestión de Incapacidades Médicas, hecho con **HTML
 2. Sirva esta carpeta con un servidor local, por ejemplo:
 
    ```bash
-   php -S 127.0.0.1:5500
+   php -S 127.0.0.1:8005
    ```
 
-3. Abra `http://127.0.0.1:5500` en el navegador.
+3. Abra `http://127.0.0.1:8005` en el navegador.
 
 Usuarios de los datos de ejemplo: `admin` / `admin123` (administrador) y `gestionhumana` o `gh@empresa.com` / `gh123` (gestión humana).
 
@@ -22,7 +22,7 @@ Las URLs de los microservicios se configuran en `js/config.js`.
 | Página | Funciones |
 |---|---|
 | `index.html` | Inicio de sesión con usuario o correo y contraseña. |
-| `pages/dashboard.html` | Accesos a los módulos según el rol, resumen de cifras (empleados activos e incapacidades por estado) y estado de conexión de cada microservicio. |
+| `pages/dashboard.html` | Accesos a los módulos según el rol, resumen de cifras (empleados activos e incapacidades por estado). |
 | `pages/empleados.html` | Listado con búsqueda por nombre, documento, área y estado; detalle; registro y edición con validación; activar o inactivar con confirmación. |
 | `pages/incapacidades.html` | Listado con búsqueda por empleado, tipo, estado y rango de fechas; detalle; registro y edición con cálculo de días en vivo; cambio de estado (solo los permitidos) y finalización. |
 | `pages/seguimiento.html` | Registro de seguimientos (fecha, estado, comentario, responsable) que actualiza el estado de la incapacidad, e historial en línea de tiempo. |

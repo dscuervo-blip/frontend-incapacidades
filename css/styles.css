@@ -243,26 +243,6 @@ h1 { font-size: 1.5rem; margin-bottom: 6px; }
 .tarjeta--enlace:hover { border-color: var(--color-primario); transform: translateY(-2px); }
 .tarjeta__icono { font-size: 1.6rem; display: block; margin-bottom: 8px; }
 
-.estado-servicios { list-style: none; margin-top: 12px; display: grid; gap: 8px; }
-
-.estado-servicios__item {
-    display: grid;
-    grid-template-columns: auto 140px 1fr;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    background: var(--color-fondo);
-    border-radius: var(--radio);
-}
-
-.estado-servicios__nombre { font-weight: 600; }
-.estado-servicios__texto { color: var(--color-texto-suave); font-size: 0.9rem; }
-
-.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.punto--pendiente { background: #b8c4cc; }
-.punto--ok { background: var(--color-exito); }
-.punto--error { background: var(--color-error); }
-
 /* ---------- Filtros ---------- */
 .filtros {
     display: grid;
@@ -438,8 +418,6 @@ h1 { font-size: 1.5rem; margin-bottom: 6px; }
 
     .menu-abierto .menu { display: block; }
     .app__contenido { padding: 20px 16px; }
-    .estado-servicios__item { grid-template-columns: auto 1fr; }
-    .estado-servicios__texto { grid-column: 2; }
 }
 
 /* ---------- Día 5: confirmaciones y estados de incapacidad ---------- */

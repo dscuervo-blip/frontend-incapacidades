@@ -5,13 +5,6 @@ const DESCRIPCIONES = {
     seguimiento:   'Registra el seguimiento y consulta el historial de cada incapacidad.',
 };
 
-const SERVICIOS = [
-    { id: 'auth',          nombre: 'Autenticación' },
-    { id: 'empleados',     nombre: 'Empleados' },
-    { id: 'incapacidades', nombre: 'Incapacidades' },
-    { id: 'seguimiento',   nombre: 'Seguimiento' },
-];
-
 document.addEventListener('DOMContentLoaded', () => {
     const usuario = Layout.iniciar('inicio');
     if (!usuario) return;
@@ -19,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('saludo').textContent = `Bienvenido, ${usuario.nombre}`;
 
     pintarAccesos(usuario);
-    revisarServicios();
 
     // El resumen usa módulos restringidos a administrador y gestión humana.
     const conAcceso = MODULOS.find((m) => m.id === 'incapacidades').roles.includes(usuario.rol);
@@ -57,7 +49,7 @@ async function pintarResumen() {
         );
         tarjeta.hidden = false;
     } catch (error) {
-        // Si algún servicio no responde, el estado de los servicios ya lo muestra.
+        // Si algún servicio no responde, el resumen no se muestra.
         console.warn('No se pudo cargar el resumen:', error.message);
     }
 }
@@ -87,29 +79,4 @@ function pintarAccesos(usuario) {
             tarjeta.append(icono, titulo, texto);
             contenedor.appendChild(tarjeta);
         });
-}
-
-// Consulta GET /sesion en cada microservicio para comprobar que está activo y acepta el token.
-function revisarServicios() {
-    const lista = document.getElementById('estado-servicios');
-
-    SERVICIOS.forEach(async (servicio) => {
-        const item = document.createElement('li');
-        item.className = 'estado-servicios__item';
-        item.innerHTML = '<span class="punto punto--pendiente" aria-hidden="true"></span><span class="estado-servicios__nombre"></span><span class="estado-servicios__texto">Comprobando...</span>';
-        item.querySelector('.estado-servicios__nombre').textContent = servicio.nombre;
-        lista.appendChild(item);
-
-        const punto = item.querySelector('.punto');
-        const texto = item.querySelector('.estado-servicios__texto');
-
-        try {
-            await apiRequest(servicio.id, '/sesion');
-            punto.className = 'punto punto--ok';
-            texto.textContent = 'Conectado';
-        } catch (error) {
-            punto.className = 'punto punto--error';
-            texto.textContent = error.status ? error.message : 'Sin conexión';
-        }
-    });
 }
